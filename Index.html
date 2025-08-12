@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Share Location</title>
+</head>
+<body style="font-family: Arial; text-align: center; padding: 20px;">
+  <h2>Tap to Share Your Location</h2>
+  <button onclick="sendLocation()" style="padding: 10px 20px; font-size: 16px; cursor: pointer;">
+    📍 Share My Location
+  </button>
+  <p id="status" style="margin-top: 15px;"></p>
+ 
+  <script>
+    function sendLocation() {
+      document.getElementById("status").innerText = "Requesting location...";
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(success, error);
+      } else {
+        document.getElementById("status").innerText = "Geolocation is not supported by this device.";
+      }
+    }
+ 
+    function success(position) {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+ 
+      fetch("https://script.google.com/macros/s/AKfycbxCQ6q9X3vUBNvv0nH7UF2mhWMvg9YhlJASLXezjsX8umAe4vzrY9de5zISzN7_Wkm9BQ/exec", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ latitude: lat, longitude: lon })
+      })
+      .then(() => {
+        document.getElementById("status").innerText = "✅ Location sent successfully!";
+      })
+      .catch(() => {
+        document.getElementById("status").innerText = "❌ Failed to send location.";
+      });
+    }
+ 
+    function error(err) {
+      let message = "";
+      switch(err.code) {
+        case err.PERMISSION_DENIED:
+          message = "Permission denied.";
+          break;
+        case err.POSITION_UNAVAILABLE:
+          message = "Location unavailable.";
+          break;
+        case err.TIMEOUT:
+          message = "Request timed out.";
+          break;
+        default:
+          message = "An unknown error occurred.";
+      }
+      document.getElementById("status").innerText = "❌ " + message;
+    }
+  </script>
+</body>
+</html>
+Sign in - Google Accounts
+ 
